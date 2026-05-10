@@ -4,1334 +4,1280 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Things We Normalize</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --pink-soft: #f9d7e3;
-  --pink-blush: #f4b8cd;
-  --pink-rose: #e8899a;
-  --pink-deep: #d4627a;
-  --peach: #fde8dc;
-  --peach-warm: #f7cdb5;
-  --cream: #fdf6f0;
-  --white: #fffcfa;
-  --text-dark: #3d2c35;
-  --text-mid: #7a5a66;
-  --text-light: #b8899a;
-  --glass: rgba(255,255,255,0.55);
-  --glass-border: rgba(255,200,220,0.4);
-  --shadow-pink: 0 8px 40px rgba(212,98,122,0.15);
-  --shadow-soft: 0 4px 24px rgba(200,120,150,0.12);
-  --score: 0;
-}
+  :root {
+    --pink-deep: #e8a0b4;
+    --pink-mid: #f2bfcd;
+    --pink-soft: #fad4e0;
+    --pink-pale: #fde8ef;
+    --blush: #f7c5d5;
+    --rose: #d4748f;
+    --cream: #fdf6f0;
+    --peach: #fce4d6;
+    --white: #ffffff;
+    --text-dark: #3d2a30;
+    --text-mid: #7a5060;
+    --text-light: #b08a96;
+    --glow: rgba(232,160,180,0.4);
+    --glow-strong: rgba(212,116,143,0.3);
+    --pos-score: 0;
+    --neg-score: 0;
+    --vitality: 1;
+  }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
 
-html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; }
 
-body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--cream);
-  color: var(--text-dark);
-  overflow-x: hidden;
-  cursor: none;
-}
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    transition: filter 0.8s ease;
+  }
 
-/* ── CUSTOM CURSOR ── */
-#cursor {
-  width: 16px; height: 16px;
-  background: var(--pink-rose);
-  border-radius: 50%;
-  position: fixed; top: 0; left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  mix-blend-mode: multiply;
-  transition: transform 0.15s ease, background 0.3s;
-  transform: translate(-50%, -50%);
-}
-#cursor-ring {
-  width: 38px; height: 38px;
-  border: 1.5px solid var(--pink-rose);
-  border-radius: 50%;
-  position: fixed; top: 0; left: 0;
-  pointer-events: none;
-  z-index: 9998;
-  opacity: 0.5;
-  transition: transform 0.4s cubic-bezier(.17,.67,.35,1), opacity 0.3s;
-  transform: translate(-50%, -50%);
-}
+  body.negative-world { filter: saturate(0.6) brightness(0.95); }
+  body.positive-world { filter: saturate(1.15) brightness(1.02); }
 
-/* ── LOADING SCREEN ── */
-#loader {
-  position: fixed; inset: 0;
-  background: var(--white);
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.8s ease, visibility 0.8s ease;
-}
-#loader.hide { opacity: 0; visibility: hidden; }
-.loader-petal {
-  width: 60px; height: 60px;
-  position: relative;
-  animation: petalSpin 1.6s linear infinite;
-}
-.loader-petal::before, .loader-petal::after {
-  content: '';
-  position: absolute;
-  width: 20px; height: 30px;
-  background: var(--pink-blush);
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  top: 50%; left: 50%;
-}
-.loader-petal::before { transform: translate(-50%, -100%) rotate(0deg); }
-.loader-petal::after  { transform: translate(-50%, -100%) rotate(90deg); }
-@keyframes petalSpin { to { transform: rotate(360deg); } }
-.loader-text {
-  margin-top: 20px;
-  font-family: 'Playfair Display', serif;
-  font-size: 1.1rem;
-  color: var(--text-mid);
-  letter-spacing: 0.15em;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-@keyframes pulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+  /* ====== LOADING SCREEN ====== */
+  #loader {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #fde8ef, #fdf6f0, #fce4d6);
+    z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 24px;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
 
-/* ── BLOBS ── */
-.blob {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: 0;
-  transition: background 2s ease;
-}
-#blob1 { width: 500px; height: 500px; background: rgba(249,215,227,0.55); top: -100px; left: -150px; animation: blobFloat1 12s ease-in-out infinite; }
-#blob2 { width: 400px; height: 400px; background: rgba(253,232,220,0.5); bottom: -80px; right: -100px; animation: blobFloat2 15s ease-in-out infinite; }
-#blob3 { width: 300px; height: 300px; background: rgba(244,184,205,0.4); top: 40%; left: 60%; animation: blobFloat3 18s ease-in-out infinite; }
-@keyframes blobFloat1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,30px) scale(1.1)} }
-@keyframes blobFloat2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-30px,-40px) scale(1.08)} }
-@keyframes blobFloat3 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(-20px,30px) scale(1.05)} 66%{transform:translate(20px,-20px) scale(0.95)} }
+  .loader-petals {
+    position: relative; width: 80px; height: 80px;
+  }
+  .petal {
+    position: absolute; width: 20px; height: 36px;
+    background: linear-gradient(180deg, var(--pink-mid), var(--blush));
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    top: 50%; left: 50%; transform-origin: bottom center;
+    animation: petalSpin 2s ease-in-out infinite;
+  }
+  .petal:nth-child(1) { transform: translateX(-50%) rotate(0deg) translateY(-100%); animation-delay: 0s; }
+  .petal:nth-child(2) { transform: translateX(-50%) rotate(45deg) translateY(-100%); animation-delay: 0.15s; }
+  .petal:nth-child(3) { transform: translateX(-50%) rotate(90deg) translateY(-100%); animation-delay: 0.3s; }
+  .petal:nth-child(4) { transform: translateX(-50%) rotate(135deg) translateY(-100%); animation-delay: 0.45s; }
+  .petal:nth-child(5) { transform: translateX(-50%) rotate(180deg) translateY(-100%); animation-delay: 0.6s; }
+  .petal:nth-child(6) { transform: translateX(-50%) rotate(225deg) translateY(-100%); animation-delay: 0.75s; }
+  .petal:nth-child(7) { transform: translateX(-50%) rotate(270deg) translateY(-100%); animation-delay: 0.9s; }
+  .petal:nth-child(8) { transform: translateX(-50%) rotate(315deg) translateY(-100%); animation-delay: 1.05s; }
 
-/* ── PARTICLES ── */
-#particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(232,137,154,0.6), transparent);
-  animation: particleFloat linear infinite;
-}
-@keyframes particleFloat {
-  0% { transform: translateY(100vh) scale(0); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 0.5; }
-  100% { transform: translateY(-20vh) scale(1); opacity: 0; }
-}
+  @keyframes petalSpin {
+    0%, 100% { opacity: 0.4; transform: translateX(-50%) rotate(calc(var(--r, 0deg))) translateY(-100%) scale(0.8); }
+    50% { opacity: 1; transform: translateX(-50%) rotate(calc(var(--r, 0deg))) translateY(-100%) scale(1.1); }
+  }
 
-/* ── GLOBAL SECTIONS ── */
-section { position: relative; z-index: 2; }
+  .loader-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--rose);
+    letter-spacing: 0.1em;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
 
-/* ── HERO ── */
-#hero {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 2rem;
-  background: linear-gradient(135deg, rgba(253,246,240,0.9) 0%, rgba(249,215,227,0.7) 50%, rgba(253,232,220,0.9) 100%);
-  overflow: hidden;
-}
-.hero-badge {
-  display: inline-block;
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px);
-  padding: 6px 18px;
-  border-radius: 50px;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  color: var(--pink-deep);
-  text-transform: uppercase;
-  margin-bottom: 2rem;
-  animation: fadeUp 1s ease both;
-}
-.hero-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(3.5rem, 9vw, 8rem);
-  font-weight: 700;
-  line-height: 1.05;
-  color: var(--text-dark);
-  margin-bottom: 1.5rem;
-  animation: fadeUp 1s 0.2s ease both;
-}
-.hero-title span {
-  display: block;
-  font-style: italic;
-  background: linear-gradient(135deg, var(--pink-rose), var(--pink-deep));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.hero-sub {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1rem, 2.5vw, 1.4rem);
-  font-weight: 300;
-  font-style: italic;
-  color: var(--text-mid);
-  margin-bottom: 3rem;
-  max-width: 500px;
-  animation: fadeUp 1s 0.4s ease both;
-}
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, var(--pink-rose), var(--pink-deep));
-  color: white;
-  border: none;
-  padding: 16px 36px;
-  border-radius: 50px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: none;
-  letter-spacing: 0.05em;
-  box-shadow: 0 8px 30px rgba(212,98,122,0.35);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  animation: fadeUp 1s 0.6s ease both;
-  text-decoration: none;
-}
-.btn-primary:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 14px 40px rgba(212,98,122,0.45);
-}
-.btn-primary svg { transition: transform 0.3s; }
-.btn-primary:hover svg { transform: translateX(4px); }
+  /* ====== PROGRESS TRACKER ====== */
+  #tracker {
+    position: fixed; top: 20px; right: 20px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(232,160,180,0.3);
+    border-radius: 20px;
+    padding: 10px 18px;
+    z-index: 1000;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 24px rgba(232,160,180,0.2);
+    transition: all 0.3s ease;
+  }
+  #tracker:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,160,180,0.3); }
+  .tracker-icon { font-size: 1rem; }
+  .tracker-count {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--rose);
+    letter-spacing: 0.05em;
+  }
+  .tracker-bar {
+    width: 60px; height: 4px;
+    background: rgba(232,160,180,0.2);
+    border-radius: 2px; overflow: hidden;
+  }
+  .tracker-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-mid), var(--rose));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
 
-.scroll-indicator {
-  position: absolute;
-  bottom: 2.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  animation: fadeUp 1s 1s ease both;
-}
-.scroll-indicator span {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-light);
-}
-.scroll-line {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(to bottom, var(--pink-rose), transparent);
-  animation: scrollLine 2s ease-in-out infinite;
-}
-@keyframes scrollLine { 0%,100%{opacity:.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(0.5)} }
+  /* ====== FLOATING BLOBS ====== */
+  .blob-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(60px);
+    animation: blobFloat 12s ease-in-out infinite;
+    transition: opacity 1s ease;
+  }
+  .blob-1 {
+    width: 400px; height: 400px;
+    background: rgba(242,191,205,0.35);
+    top: -100px; left: -100px;
+    animation-duration: 15s;
+  }
+  .blob-2 {
+    width: 300px; height: 300px;
+    background: rgba(252,228,214,0.3);
+    top: 40%; right: -80px;
+    animation-duration: 18s; animation-delay: -4s;
+  }
+  .blob-3 {
+    width: 350px; height: 350px;
+    background: rgba(247,197,213,0.25);
+    bottom: -100px; left: 30%;
+    animation-duration: 20s; animation-delay: -8s;
+  }
+  @keyframes blobFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    25% { transform: translate(30px,-20px) scale(1.05); }
+    50% { transform: translate(-20px,30px) scale(0.95); }
+    75% { transform: translate(20px,10px) scale(1.02); }
+  }
 
-.hero-deco {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(232,137,154,0.25);
-  animation: decoRotate 20s linear infinite;
-}
-.hero-deco:nth-child(1) { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-.hero-deco:nth-child(2) { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 30s; animation-direction: reverse; }
-@keyframes decoRotate { to { transform: translate(-50%,-50%) rotate(360deg); } }
+  /* ====== PARTICLES ====== */
+  #particles-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1;
+    transition: opacity 1s ease;
+  }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+  /* ====== HERO ====== */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px 24px;
+    overflow: hidden; z-index: 2;
+  }
 
-/* ── INTRO BAR ── */
-#intro-bar {
-  padding: 4rem 2rem;
-  text-align: center;
-  background: var(--white);
-}
-.intro-bar-inner {
-  max-width: 700px;
-  margin: 0 auto;
-}
-.intro-bar-inner h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  color: var(--text-dark);
-  margin-bottom: 1rem;
-}
-.intro-bar-inner p {
-  font-size: 1rem;
-  color: var(--text-mid);
-  line-height: 1.8;
-}
+  .hero-content { position: relative; z-index: 2; }
 
-/* ── EXPLORE GRID ── */
-#explore {
-  padding: 5rem 2rem;
-  background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
-}
-.explore-header {
-  text-align: center;
-  margin-bottom: 4rem;
-}
-.explore-header .section-tag {
-  font-size: 0.7rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--pink-rose);
-  margin-bottom: 0.75rem;
-  display: block;
-}
-.explore-header h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 5vw, 3.2rem);
-  color: var(--text-dark);
-}
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards;
+  }
 
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.5rem;
-  max-width: 1300px;
-  margin: 0 auto;
-}
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 700; line-height: 1.05;
+    color: var(--text-dark);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.9s ease 0.7s forwards;
+  }
+  .hero-title span {
+    background: linear-gradient(135deg, var(--rose), var(--pink-deep), #c96b8a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 
-/* Masonry-like staggered heights */
-.card:nth-child(3n+1) { grid-row: span 1; }
-.card:nth-child(3n+2) { grid-row: span 1; }
-.card:nth-child(3n)   { grid-row: span 1; }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-style: italic;
+    color: var(--text-mid);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    line-height: 1.6;
+    opacity: 0; animation: fadeUp 0.9s ease 0.9s forwards;
+  }
 
-.card {
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 0;
-  overflow: hidden;
-  cursor: none;
-  transition: transform 0.4s cubic-bezier(.17,.67,.35,1.3), box-shadow 0.4s ease;
-  box-shadow: var(--shadow-soft);
-  animation: cardReveal 0.7s both;
-  position: relative;
-}
-.card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 60px rgba(212,98,122,0.22);
-}
-@keyframes cardReveal {
-  from { opacity:0; transform: translateY(40px); }
-  to   { opacity:1; transform: translateY(0); }
-}
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--rose), var(--pink-deep));
+    color: white; border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 8px 32px rgba(212,116,143,0.35);
+    transition: all 0.3s ease;
+    opacity: 0; animation: fadeUp 0.9s ease 1.1s forwards;
+  }
+  .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(212,116,143,0.45); }
+  .hero-cta:active { transform: translateY(-1px); }
 
-.card-visual {
-  height: 180px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3.5rem;
-  flex-direction: column;
-  gap: 8px;
-}
-.card-visual::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  filter: blur(0);
-  transition: filter 0.4s;
-}
-.card:hover .card-visual::after { filter: blur(2px); }
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp 0.8s ease 1.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(180deg, transparent, var(--rose));
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  .scroll-text {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-light);
+  }
+  @keyframes scrollLine { 0%,100%{opacity:0.3} 50%{opacity:1} }
 
-.card-visual .card-emoji { position: relative; z-index: 2; font-size: 3rem; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(30px); }
+    to { opacity:1; transform: translateY(0); }
+  }
 
-/* Per-card gradient backgrounds */
-.card:nth-child(1)  .card-visual { background: linear-gradient(135deg, #fde8dc, #f9d7e3, #fff5f8); }
-.card:nth-child(2)  .card-visual { background: linear-gradient(135deg, #ffecd2, #f9d7e3, #ffe0ec); }
-.card:nth-child(3)  .card-visual { background: linear-gradient(135deg, #f9d7e3, #fce4ec, #fdf6f0); }
-.card:nth-child(4)  .card-visual { background: linear-gradient(135deg, #fde0dc, #f9d7e3, #fff8f0); }
-.card:nth-child(5)  .card-visual { background: linear-gradient(135deg, #f9d7e3, #fde8dc, #fffaf5); }
-.card:nth-child(6)  .card-visual { background: linear-gradient(135deg, #ffecd2, #fde8dc, #fdf6f0); }
-.card:nth-child(7)  .card-visual { background: linear-gradient(135deg, #f9d7e3, #fce4ec, #ffecd2); }
-.card:nth-child(8)  .card-visual { background: linear-gradient(135deg, #fde8dc, #f9d7e3, #fff0f5); }
-.card:nth-child(9)  .card-visual { background: linear-gradient(135deg, #e8f5e9, #f9d7e3, #fde8dc); }
-.card:nth-child(10) .card-visual { background: linear-gradient(135deg, #fde8dc, #fce4ec, #f9d7e3); }
+  /* ====== EXPLORE SECTION ====== */
+  #explore {
+    position: relative; z-index: 2;
+    padding: 80px 24px 120px;
+    max-width: 1200px; margin: 0 auto;
+  }
 
-.card-deco {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.3;
-  pointer-events: none;
-}
-.card-deco-1 { width: 100px; height: 100px; background: rgba(255,255,255,0.5); top: -20px; right: -20px; }
-.card-deco-2 { width: 60px;  height: 60px;  background: rgba(212,98,122,0.2); bottom: 10px; left: 10px; }
+  .section-header {
+    text-align: center; margin-bottom: 64px;
+  }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--rose);
+    margin-bottom: 16px; display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--text-dark); line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.15rem;
+    color: var(--text-mid);
+  }
 
-.card-content {
-  padding: 1.5rem;
-}
-.card-tag {
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--pink-rose);
-  margin-bottom: 0.5rem;
-  display: block;
-}
-.card-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-dark);
-  margin-bottom: 0.6rem;
-  line-height: 1.3;
-}
-.card-desc {
-  font-size: 0.85rem;
-  color: var(--text-mid);
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
-.card-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  color: var(--pink-deep);
-  font-weight: 500;
-  text-decoration: none;
-  transition: gap 0.3s;
-}
-.card:hover .card-cta { gap: 10px; }
+  /* MASONRY GRID */
+  .masonry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    grid-auto-rows: auto;
+  }
 
-.card-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  opacity: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(232,137,154,0.15), transparent 70%);
-  transition: opacity 0.4s;
-  pointer-events: none;
-}
-.card:hover .card-glow { opacity: 1; }
+  @media (max-width: 900px) {
+    .masonry-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 580px) {
+    .masonry-grid { grid-template-columns: 1fr; }
+  }
 
-/* ── MODAL ── */
-#modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(61,44,53,0.4);
-  backdrop-filter: blur(18px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
-}
-#modal-overlay.open { opacity: 1; visibility: visible; }
+  /* CARDS */
+  .card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(232,160,180,0.25);
+    border-radius: 24px;
+    padding: 32px 28px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+    position: relative; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(232,160,180,0.12);
+    animation: cardReveal 0.6s ease forwards;
+    opacity: 0;
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(252,228,214,0.3), rgba(242,191,205,0.15));
+    opacity: 0; transition: opacity 0.3s ease;
+    border-radius: 24px;
+  }
+  .card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 16px 48px rgba(212,116,143,0.2); }
+  .card:hover::before { opacity: 1; }
+  .card.completed { border-color: rgba(212,116,143,0.4); }
+  .card.completed::after {
+    content: '✓';
+    position: absolute; top: 16px; right: 16px;
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--rose), var(--pink-deep));
+    color: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(212,116,143,0.4);
+  }
 
-#modal {
-  background: var(--white);
-  border-radius: 32px;
-  width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 40px 100px rgba(61,44,53,0.25);
-  transform: translateY(40px) scale(0.95);
-  transition: transform 0.5s cubic-bezier(.17,.67,.35,1.3);
-  scrollbar-width: thin;
-  scrollbar-color: var(--pink-blush) transparent;
-}
-#modal-overlay.open #modal { transform: translateY(0) scale(1); }
-#modal::-webkit-scrollbar { width: 4px; }
-#modal::-webkit-scrollbar-thumb { background: var(--pink-blush); border-radius: 4px; }
+  @keyframes cardReveal {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
 
-.modal-header {
-  padding: 2rem 2rem 1rem;
-  position: sticky;
-  top: 0;
-  background: var(--white);
-  z-index: 10;
-  border-bottom: 1px solid rgba(244,184,205,0.3);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.modal-header-text {}
-.modal-tag {
-  font-size: 0.65rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--pink-rose);
-  margin-bottom: 0.4rem;
-  display: block;
-}
-.modal-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.6rem;
-  color: var(--text-dark);
-  line-height: 1.2;
-}
-.modal-close {
-  background: var(--pink-soft);
-  border: none;
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  cursor: none;
-  color: var(--text-mid);
-  font-size: 1rem;
-  transition: background 0.3s, transform 0.3s;
-  flex-shrink: 0;
-  margin-top: 4px;
-}
-.modal-close:hover { background: var(--pink-blush); transform: rotate(90deg); }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.3s; }
+  .card:nth-child(7) { animation-delay: 0.35s; }
+  .card:nth-child(8) { animation-delay: 0.4s; }
+  .card:nth-child(9) { animation-delay: 0.45s; }
 
-.modal-scene {
-  height: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 5rem;
-  position: relative;
-  overflow: hidden;
-  transition: background 1.2s ease, filter 1s ease;
-  margin: 0 1.5rem;
-  border-radius: 20px;
-}
-.modal-scene-inner {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-}
-.scene-emoji { font-size: 4rem; display: block; transition: transform 0.5s; }
-.scene-desc { font-size: 0.85rem; color: var(--text-mid); margin-top: 8px; font-style: italic; }
+  /* Varied card sizes */
+  .card-tall { grid-row: span 2; }
+  .card-wide { grid-column: span 2; }
 
-.modal-body { padding: 1.5rem 2rem 2rem; }
+  .card-visual {
+    height: 160px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+  }
+  .card-tall .card-visual { height: 240px; }
+  .card-wide .card-visual { height: 180px; }
 
-.situation-text {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--text-dark);
-  line-height: 1.7;
-  text-align: center;
-  margin-bottom: 2rem;
-  padding: 1.2rem;
-  background: linear-gradient(135deg, var(--pink-soft), var(--peach));
-  border-radius: 16px;
-}
+  .card-emoji { font-size: 2.5rem; position: relative; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)); }
 
-.choices-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-light);
-  margin-bottom: 1rem;
-  text-align: center;
-}
-.choices-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.choice-btn {
-  padding: 14px 20px;
-  border-radius: 16px;
-  border: 1.5px solid var(--glass-border);
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  cursor: none;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.9rem;
-  color: var(--text-dark);
-  text-align: left;
-  transition: all 0.35s ease;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.choice-btn:hover {
-  border-color: var(--pink-rose);
-  background: rgba(249,215,227,0.6);
-  transform: translateX(6px);
-}
-.choice-btn.positive { border-color: rgba(132,210,150,0.5); }
-.choice-btn.positive:hover { background: rgba(200,240,210,0.5); border-color: rgba(100,190,120,0.7); }
-.choice-btn.negative { border-color: rgba(200,140,140,0.4); }
-.choice-btn.negative:hover { background: rgba(240,200,200,0.4); border-color: rgba(180,100,100,0.6); }
-.choice-btn.neutral  { border-color: rgba(180,150,200,0.4); }
+  .card-visual-bg {
+    position: absolute; inset: 0; border-radius: 16px;
+    transition: all 0.5s ease;
+  }
 
-.feedback-box {
-  margin-top: 1.5rem;
-  padding: 1.2rem 1.5rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--pink-soft), var(--cream));
-  border-left: 4px solid var(--pink-rose);
-  display: none;
-  animation: feedbackReveal 0.5s ease both;
-}
-.feedback-box.show { display: block; }
-.feedback-box.positive { border-left-color: #6dbe8c; background: linear-gradient(135deg, #e8f5ec, #f0fff4); }
-.feedback-box.negative { border-left-color: #d4627a; background: linear-gradient(135deg, #fce4ec, #fff0f5); }
-@keyframes feedbackReveal { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rose);
+    background: rgba(232,160,180,0.15);
+    padding: 4px 10px; border-radius: 20px;
+    margin-bottom: 12px;
+  }
 
-.feedback-title { font-weight: 600; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 6px; }
-.feedback-text  { font-size: 0.85rem; color: var(--text-mid); line-height: 1.7; }
-.feedback-quote {
-  margin-top: 10px;
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-size: 1rem;
-  color: var(--pink-deep);
-}
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 600;
+    color: var(--text-dark); line-height: 1.3;
+    margin-bottom: 10px;
+  }
 
-.modal-reset {
-  display: block;
-  width: 100%;
-  margin-top: 1rem;
-  padding: 12px;
-  border: 1.5px dashed var(--pink-blush);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--text-light);
-  font-size: 0.8rem;
-  cursor: none;
-  transition: all 0.3s;
-}
-.modal-reset:hover { border-color: var(--pink-rose); color: var(--pink-rose); background: var(--pink-soft); }
+  .card-desc {
+    font-size: 0.85rem; color: var(--text-mid);
+    line-height: 1.6;
+  }
 
-/* ── SCORE TRACKER ── */
-#score-tracker {
-  position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
-  z-index: 500;
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 50px;
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--text-mid);
-  box-shadow: var(--shadow-pink);
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-#score-tracker.visible { opacity: 1; }
-#score-val { font-weight: 600; color: var(--pink-deep); }
+  .card-cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 16px;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--rose);
+    transition: gap 0.2s ease;
+  }
+  .card:hover .card-cta { gap: 10px; }
 
-/* ── METER BAR ── */
-.meter-wrap { height: 4px; background: rgba(200,160,180,0.2); border-radius: 4px; margin-top: 12px; overflow: hidden; }
-.meter-fill { height: 100%; background: linear-gradient(90deg, var(--pink-rose), var(--pink-deep)); border-radius: 4px; transition: width 0.8s cubic-bezier(.17,.67,.35,1); }
+  /* ====== MODAL ====== */
+  #modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(61,42,48,0.3);
+    backdrop-filter: blur(8px);
+    z-index: 5000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #modal-overlay.open { opacity: 1; visibility: visible; }
 
-/* ── ENDING SECTION ── */
-#ending {
-  padding: 6rem 2rem;
-  background: linear-gradient(135deg, var(--white) 0%, var(--pink-soft) 50%, var(--cream) 100%);
-  text-align: center;
-}
-.ending-badge {
-  display: inline-block;
-  background: linear-gradient(135deg, var(--pink-rose), var(--pink-deep));
-  color: white;
-  padding: 6px 18px;
-  border-radius: 50px;
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  margin-bottom: 2rem;
-}
-.ending-title {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  color: var(--text-dark);
-  margin-bottom: 1rem;
-}
-.ending-title em { font-style: italic; color: var(--pink-deep); }
-.ending-sub {
-  font-size: 1rem;
-  color: var(--text-mid);
-  max-width: 500px;
-  margin: 0 auto 3.5rem;
-  line-height: 1.7;
-}
+  #modal {
+    background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(253,246,240,0.95));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(232,160,180,0.3);
+    border-radius: 28px;
+    width: 100%; max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 32px 80px rgba(212,116,143,0.2);
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink-mid) transparent;
+  }
+  #modal-overlay.open #modal { transform: scale(1) translateY(0); }
 
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
-  max-width: 1100px;
-  margin: 0 auto 4rem;
-}
-.metric-card {
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 2rem 1.5rem;
-  text-align: left;
-  box-shadow: var(--shadow-soft);
-  animation: cardReveal 0.6s both;
-}
-.metric-icon { font-size: 2rem; margin-bottom: 1rem; }
-.metric-name {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--text-light);
-  margin-bottom: 0.5rem;
-}
-.metric-label {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.1rem;
-  color: var(--text-dark);
-  margin-bottom: 1rem;
-}
-.metric-bar { height: 6px; background: rgba(200,160,180,0.2); border-radius: 6px; overflow: hidden; }
-.metric-fill {
-  height: 100%;
-  border-radius: 6px;
-  transition: width 1.5s cubic-bezier(.17,.67,.35,1);
-  width: 0%;
-}
-.metric-fill.empathy     { background: linear-gradient(90deg, #f4b8cd, #e8899a); }
-.metric-fill.resp        { background: linear-gradient(90deg, #fde8dc, #f7cdb5); }
-.metric-fill.respect     { background: linear-gradient(90deg, #e8899a, #d4627a); }
-.metric-fill.awareness   { background: linear-gradient(90deg, #f4b8cd, #f9d7e3); }
-.metric-fill.impact      { background: linear-gradient(90deg, #d4627a, #e8899a); }
-.metric-pct { font-size: 0.8rem; color: var(--text-light); margin-top: 6px; text-align: right; }
+  #modal::-webkit-scrollbar { width: 4px; }
+  #modal::-webkit-scrollbar-track { background: transparent; }
+  #modal::-webkit-scrollbar-thumb { background: var(--pink-mid); border-radius: 2px; }
 
-.ending-quote {
-  max-width: 700px;
-  margin: 0 auto 3rem;
-  padding: 2.5rem;
-  background: var(--glass);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 28px;
-}
-.ending-quote blockquote {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  font-size: clamp(1.1rem, 3vw, 1.5rem);
-  color: var(--text-dark);
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
-.ending-quote cite {
-  font-size: 0.8rem;
-  letter-spacing: 0.15em;
-  color: var(--pink-rose);
-  font-style: normal;
-  text-transform: uppercase;
-}
+  #modal-close {
+    position: sticky; top: 16px;
+    float: right; margin: 16px 16px 0 0;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.8);
+    border: 1px solid rgba(232,160,180,0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: var(--text-mid);
+    transition: all 0.2s ease;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  #modal-close:hover { background: var(--pink-soft); color: var(--rose); transform: rotate(90deg); }
 
-.ending-flowers {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  font-size: 2rem;
-  margin-bottom: 3rem;
-  animation: flowersFloat 3s ease-in-out infinite;
-}
-@keyframes flowersFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  #modal-body { padding: 24px 32px 32px; clear: both; }
 
-.ending-credits {
-  font-size: 0.8rem;
-  color: var(--text-light);
-  letter-spacing: 0.1em;
-}
+  .modal-visual {
+    height: 200px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    position: relative; overflow: hidden;
+    transition: all 0.6s ease;
+  }
 
-/* ── RESPONSIVE ── */
-@media (max-width: 640px) {
-  .cards-grid { grid-template-columns: 1fr; }
-  #modal { border-radius: 24px; }
-  .modal-header { padding: 1.5rem 1.5rem 1rem; }
-  .modal-body { padding: 1rem 1.5rem 1.5rem; }
-  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-}
+  .modal-tag {
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--rose);
+    margin-bottom: 10px; display: block;
+  }
 
-/* ── AMBIENT SHIFT CLASSES ── */
-body.good-choices .blob { filter: blur(80px) saturate(1.3); }
-body.bad-choices  .blob { filter: blur(80px) saturate(0.6); opacity: 0.7; }
-body.good-choices { background: linear-gradient(180deg, #fdf6f0 0%, #fde8dc 30%, #f9d7e3 100%); }
-body.bad-choices  { background: linear-gradient(180deg, #f5f0f2 0%, #ede6ea 30%, #e8dde3 100%); }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--text-dark); margin-bottom: 8px; line-height: 1.2;
+  }
 
-/* Utility */
-.hidden { display: none !important; }
+  .modal-situation {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.05rem;
+    color: var(--text-mid); line-height: 1.7;
+    margin: 16px 0 28px;
+    padding: 16px 20px;
+    background: rgba(232,160,180,0.08);
+    border-left: 2px solid var(--pink-mid);
+    border-radius: 0 12px 12px 0;
+  }
+
+  .modal-choices-label {
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-light);
+    margin-bottom: 16px; display: block;
+  }
+
+  .modal-choices {
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .choice-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(232,160,180,0.25);
+    background: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; color: var(--text-dark);
+    position: relative; overflow: hidden;
+  }
+  .choice-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(242,191,205,0.2), transparent);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .choice-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,116,143,0.15); }
+  .choice-btn:hover::before { opacity: 1; }
+  .choice-btn.selected-pos { border-color: #a8d8a8; background: rgba(168,216,168,0.15); }
+  .choice-btn.selected-neg { border-color: #d4a0a0; background: rgba(212,160,160,0.15); }
+  .choice-btn.selected-neu { border-color: var(--pink-mid); background: rgba(242,191,205,0.15); }
+
+  .choice-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .choice-text { flex: 1; line-height: 1.4; }
+  .choice-type { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-light); display: block; margin-bottom: 2px; }
+
+  #modal-feedback {
+    padding: 20px 24px;
+    border-radius: 16px;
+    background: rgba(242,191,205,0.15);
+    border: 1px solid rgba(232,160,180,0.25);
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+  #modal-feedback.show { display: block; }
+
+  .feedback-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic;
+    color: var(--text-mid); line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .feedback-note {
+    font-size: 0.8rem; color: var(--text-light);
+  }
+
+  /* ====== ENDING ====== */
+  #ending {
+    position: relative; z-index: 2;
+    padding: 120px 24px;
+    max-width: 900px; margin: 0 auto;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+    transform: translateY(40px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  #ending.revealed { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+  .ending-header { text-align: center; margin-bottom: 64px; }
+
+  .ending-tag {
+    font-size: 0.7rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--rose);
+    margin-bottom: 20px; display: block;
+  }
+
+  .ending-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--text-dark); line-height: 1.3;
+    margin-bottom: 20px;
+  }
+
+  .ending-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1.15rem;
+    color: var(--text-mid); line-height: 1.7;
+    max-width: 600px; margin: 0 auto;
+  }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 48px 0;
+  }
+
+  .value-card {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(232,160,180,0.25);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .value-card.reveal { opacity: 1; transform: translateY(0); }
+  .value-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(212,116,143,0.15); }
+
+  .value-icon { font-size: 2rem; margin-bottom: 12px; display: block; }
+  .value-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--text-dark);
+    margin-bottom: 10px;
+  }
+  .value-bar-bg {
+    height: 4px; background: rgba(232,160,180,0.2);
+    border-radius: 2px; overflow: hidden;
+  }
+  .value-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink-mid), var(--rose));
+    border-radius: 2px; width: 0%;
+    transition: width 1.2s ease;
+  }
+  .value-pct {
+    font-size: 0.75rem; color: var(--rose);
+    margin-top: 8px; font-weight: 600;
+  }
+
+  .ending-quote {
+    text-align: center; padding: 40px;
+    background: rgba(232,160,180,0.08);
+    border-radius: 24px;
+    border: 1px solid rgba(232,160,180,0.2);
+    margin-top: 48px;
+  }
+  .ending-quote blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+    font-style: italic;
+    color: var(--text-dark); line-height: 1.7;
+  }
+  .ending-quote cite {
+    display: block; margin-top: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; color: var(--text-light);
+    letter-spacing: 0.1em; font-style: normal;
+  }
+
+  .score-summary {
+    display: flex; justify-content: center; gap: 32px;
+    flex-wrap: wrap; margin: 40px 0;
+  }
+  .score-item { text-align: center; }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--rose);
+    display: block;
+    animation: countUp 1s ease forwards;
+  }
+  .score-label { font-size: 0.8rem; color: var(--text-light); margin-top: 4px; }
+
+  @keyframes countUp {
+    from { opacity:0; transform: scale(0.7); }
+    to { opacity:1; transform: scale(1); }
+  }
+
+  /* Footer */
+  footer {
+    text-align: center; padding: 40px 24px;
+    font-size: 0.8rem; color: var(--text-light);
+    position: relative; z-index: 2;
+    border-top: 1px solid rgba(232,160,180,0.15);
+  }
+
+  /* Responsive */
+  @media (max-width: 580px) {
+    #tracker { top: 12px; right: 12px; padding: 8px 14px; }
+    .tracker-bar { width: 40px; }
+    #modal-body { padding: 16px 20px 24px; }
+    .modal-visual { height: 150px; }
+    .modal-title { font-size: 1.4rem; }
+    .card-wide { grid-column: span 1; }
+  }
 </style>
 </head>
 <body>
 
-<!-- CURSOR -->
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-
-<!-- LOADER -->
+<!-- Loader -->
 <div id="loader">
-  <div class="loader-petal"></div>
-  <div class="loader-text">loading awareness ✦</div>
+  <div class="loader-petals">
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+  </div>
+  <p class="loader-text">Things We Normalize</p>
 </div>
 
-<!-- BLOBS -->
-<div class="blob" id="blob1"></div>
-<div class="blob" id="blob2"></div>
-<div class="blob" id="blob3"></div>
-
-<!-- PARTICLES -->
-<div id="particles"></div>
-
-<!-- SCORE TRACKER -->
-<div id="score-tracker">
-  <span>✦</span>
-  <span id="score-val">0</span>
-  <span>choices made</span>
+<!-- Progress Tracker -->
+<div id="tracker">
+  <span class="tracker-icon">🌸</span>
+  <span class="tracker-count" id="tracker-count">0 / 9 Explored</span>
+  <div class="tracker-bar"><div class="tracker-fill" id="tracker-fill"></div></div>
 </div>
 
-<!-- ══════════════════════════════════════════ HERO -->
+<!-- Floating Blobs -->
+<div class="blob-container">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- Particles -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- HERO -->
 <section id="hero">
-  <div class="hero-deco"></div>
-  <div class="hero-deco"></div>
-  <span class="hero-badge">✦ Social Awareness Campaign ✦</span>
-  <h1 class="hero-title">
-    Things We<br>
-    <span>Normalize</span>
-  </h1>
-  <p class="hero-sub">Small habits quietly shape society.</p>
-  <a href="#explore" class="btn-primary">
-    Start Exploring
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <path d="M3 8h10M9 4l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </a>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ An Interactive Social Awareness Experience ✦</p>
+    <h1 class="hero-title">Things We<br><span>Normalize</span></h1>
+    <p class="hero-subtitle">"Small habits quietly shape society."</p>
+    <button class="hero-cta" onclick="scrollToExplore()">
+      Start Exploring &nbsp;↓
+    </button>
+  </div>
   <div class="scroll-indicator">
-    <span>scroll</span>
     <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════ INTRO -->
-<section id="intro-bar">
-  <div class="intro-bar-inner">
-    <h2>Awareness starts with a single choice.</h2>
-    <p>Every day we make small decisions that seem ordinary — but together, they shape the culture we live in. Explore 10 social themes and choose how you respond. Each choice matters more than you think.</p>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════════ EXPLORE -->
+<!-- EXPLORE -->
 <section id="explore">
-  <div class="explore-header">
-    <span class="section-tag">✦ explore themes ✦</span>
-    <h2>What Do We Accept Without Thinking?</h2>
+  <div class="section-header">
+    <span class="section-label">✦ Explore ✦</span>
+    <h2 class="section-title">What Do We Normalize?</h2>
+    <p class="section-sub">Each card holds a story. Click to explore.</p>
   </div>
 
-  <div class="cards-grid" id="cards-container">
+  <div class="masonry-grid" id="cards-grid">
     <!-- Cards injected by JS -->
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════ MODAL -->
-<div id="modal-overlay">
-  <div id="modal">
-    <div class="modal-header">
-      <div class="modal-header-text">
-        <span class="modal-tag" id="m-tag"></span>
-        <h2 class="modal-title" id="m-title"></h2>
-      </div>
-      <button class="modal-close" id="modal-close">✕</button>
+<!-- ENDING -->
+<section id="ending">
+  <div class="ending-header">
+    <span class="ending-tag">✦ Reflection ✦</span>
+    <h2 class="ending-title">Thank you for reflecting on the<br>small things we normalize every day.</h2>
+    <p class="ending-sub">You've explored nine realities of daily life. Here's what your choices revealed.</p>
+  </div>
+
+  <div class="score-summary">
+    <div class="score-item">
+      <span class="score-num" id="pos-score">0</span>
+      <div class="score-label">Positive Choices</div>
     </div>
-    <div class="modal-scene" id="m-scene">
-      <div class="modal-scene-inner">
-        <span class="scene-emoji" id="m-emoji"></span>
-        <span class="scene-desc" id="m-scene-desc"></span>
-      </div>
+    <div class="score-item">
+      <span class="score-num" id="neu-score">0</span>
+      <div class="score-label">Neutral Choices</div>
     </div>
-    <div class="modal-body">
-      <div class="situation-text" id="m-situation"></div>
-      <div class="choices-label">— How will you respond? —</div>
-      <div class="choices-grid" id="m-choices"></div>
-      <div class="feedback-box" id="m-feedback">
-        <div class="feedback-title" id="m-feedback-title"></div>
-        <div class="feedback-text" id="m-feedback-text"></div>
-        <div class="feedback-quote" id="m-feedback-quote"></div>
-        <div class="meter-wrap">
-          <div class="meter-fill" id="m-meter" style="width:0%"></div>
-        </div>
-      </div>
-      <button class="modal-reset" id="m-reset" onclick="resetModal()">↩ Try another choice</button>
+    <div class="score-item">
+      <span class="score-num" id="neg-score">0</span>
+      <div class="score-label">Negative Choices</div>
     </div>
   </div>
-</div>
 
-<!-- ══════════════════════════════════════════ ENDING -->
-<section id="ending">
-  <span class="ending-badge">✦ reflection ✦</span>
-  <h2 class="ending-title">Your Social <em>Awareness</em></h2>
-  <p class="ending-sub">Every choice you make is a vote for the kind of society you want to live in. Here's where we stand together.</p>
-
-  <div class="metrics-grid">
-    <div class="metric-card" style="animation-delay:0.1s">
-      <div class="metric-icon">💗</div>
-      <div class="metric-name">dimension 01</div>
-      <div class="metric-label">Empathy</div>
-      <div class="metric-bar"><div class="metric-fill empathy" data-target="72"></div></div>
-      <div class="metric-pct">72%</div>
+  <div class="values-grid" id="values-grid">
+    <div class="value-card" data-delay="0">
+      <span class="value-icon">💛</span>
+      <div class="value-name">Empathy</div>
+      <div class="value-bar-bg"><div class="value-bar" data-val="88"></div></div>
+      <div class="value-pct">88%</div>
     </div>
-    <div class="metric-card" style="animation-delay:0.2s">
-      <div class="metric-icon">🌿</div>
-      <div class="metric-name">dimension 02</div>
-      <div class="metric-label">Responsibility</div>
-      <div class="metric-bar"><div class="metric-fill resp" data-target="65"></div></div>
-      <div class="metric-pct">65%</div>
+    <div class="value-card" data-delay="1">
+      <span class="value-icon">🤝</span>
+      <div class="value-name">Responsibility</div>
+      <div class="value-bar-bg"><div class="value-bar" data-val="76"></div></div>
+      <div class="value-pct">76%</div>
     </div>
-    <div class="metric-card" style="animation-delay:0.3s">
-      <div class="metric-icon">🤝</div>
-      <div class="metric-name">dimension 03</div>
-      <div class="metric-label">Respect</div>
-      <div class="metric-bar"><div class="metric-fill respect" data-target="78"></div></div>
-      <div class="metric-pct">78%</div>
+    <div class="value-card" data-delay="2">
+      <span class="value-icon">🌸</span>
+      <div class="value-name">Respect</div>
+      <div class="value-bar-bg"><div class="value-bar" data-val="92"></div></div>
+      <div class="value-pct">92%</div>
     </div>
-    <div class="metric-card" style="animation-delay:0.4s">
-      <div class="metric-icon">🔍</div>
-      <div class="metric-name">dimension 04</div>
-      <div class="metric-label">Awareness</div>
-      <div class="metric-bar"><div class="metric-fill awareness" data-target="60"></div></div>
-      <div class="metric-pct">60%</div>
+    <div class="value-card" data-delay="3">
+      <span class="value-icon">👁️</span>
+      <div class="value-name">Awareness</div>
+      <div class="value-bar-bg"><div class="value-bar" data-val="85"></div></div>
+      <div class="value-pct">85%</div>
     </div>
-    <div class="metric-card" style="animation-delay:0.5s">
-      <div class="metric-icon">🌸</div>
-      <div class="metric-name">dimension 05</div>
-      <div class="metric-label">Social Impact</div>
-      <div class="metric-bar"><div class="metric-fill impact" data-target="55"></div></div>
-      <div class="metric-pct">55%</div>
+    <div class="value-card" data-delay="4">
+      <span class="value-icon">🌍</span>
+      <div class="value-name">Social Impact</div>
+      <div class="value-bar-bg"><div class="value-bar" data-val="79"></div></div>
+      <div class="value-pct">79%</div>
     </div>
   </div>
 
   <div class="ending-quote">
     <blockquote>"What we normalize today shapes tomorrow's society."</blockquote>
-    <cite>Things We Normalize ✦ 2025</cite>
+    <cite>— Things We Normalize</cite>
   </div>
-
-  <div class="ending-flowers">🌸 🌷 🌼 🌺 🌸</div>
-  <p class="ending-credits">Made with care · For a kinder society · 2025</p>
 </section>
 
+<footer>
+  <p>🌸 Things We Normalize &nbsp;·&nbsp; An Interactive Social Awareness Experience</p>
+</footer>
+
+<!-- MODAL -->
+<div id="modal-overlay" role="dialog" aria-modal="true">
+  <div id="modal">
+    <button id="modal-close" aria-label="Close" onclick="closeModal()">✕</button>
+    <div id="modal-body">
+      <div class="modal-visual" id="modal-visual">
+        <div class="card-visual-bg" id="modal-visual-bg"></div>
+        <span class="card-emoji" id="modal-emoji">🌸</span>
+      </div>
+      <span class="modal-tag" id="modal-tag"></span>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-situation" id="modal-situation"></p>
+      <span class="modal-choices-label">What would you do?</span>
+      <div class="modal-choices" id="modal-choices"></div>
+      <div id="modal-feedback">
+        <p class="feedback-quote" id="feedback-quote"></p>
+        <p class="feedback-note" id="feedback-note"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ═══════════════════════════════════════════════
-   DATA
-═══════════════════════════════════════════════ */
+// ===================== DATA =====================
 const cards = [
   {
-    id: 1,
+    id: 0,
+    tag: "Toleransi Kehidupan Beragama",
     emoji: "🤝",
-    tag: "Toleransi",
     title: "Respecting Different Beliefs",
-    desc: "When was the last time you truly listened to someone whose faith differs from yours?",
-    scene: { bg: "linear-gradient(135deg,#fde8dc,#f9d7e3,#fff5f8)", emoji: "⛪🕌🛕", desc: "A public park, peaceful morning" },
-    situation: "Kamu melihat dua tetangga — satu Muslim, satu Kristen — berselisih soal jadwal acara komunitas yang bertabrakan dengan hari ibadah mereka.",
+    desc: "When faith differs, does respect disappear?",
+    gradient: "linear-gradient(135deg, #fceabb, #f8b4a3)",
+    size: "",
+    situation: "You're in a public space and someone nearby begins to pray quietly according to their faith. A few people around you start whispering and laughing.",
     choices: [
-      { text: "Diam dan tidak peduli", type: "negative", emoji: "😶", feedback: { title: "Silence isn't neutral.", text: "Memilih diam membiarkan konflik membesar. Toleransi butuh tindakan, bukan sekadar ketidakhadiran diskriminasi.", quote: "\"Toleransi bukan hanya membiarkan orang lain, tapi aktif menghargai perbedaan.\"", meter: 20 } },
-      { text: "Bantu mediasi dengan empati", type: "positive", emoji: "💬", feedback: { title: "Unity in diversity.", text: "Menjadi jembatan antara perbedaan adalah bentuk nyata toleransi. Kamu baru saja membuat ruang publik lebih aman untuk semua.", quote: "\"Ketika kita mendengarkan satu sama lain, kita membangun masyarakat yang lebih kuat.\"", meter: 90 } },
-      { text: "Pilih salah satu pihak", type: "negative", emoji: "⚖️", feedback: { title: "Sides don't create peace.", text: "Memihak tanpa mendengar semua perspektif hanya memperburuk konflik. Perdamaian butuh empati dari dua arah.", quote: "\"Keadilan sejati datang dari mendengar semua suara.\"", meter: 15 } }
-    ]
+      { icon: "🤝", type: "positive", label: "Stay calm, offer a kind smile of acknowledgment.", sentiment: "pos" },
+      { icon: "😶", type: "neutral", label: "Mind your own business, say nothing.", sentiment: "neu" },
+      { icon: "😒", type: "negative", label: "Join the whispers. It feels harmless.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Respect costs nothing, but means everything to someone.", note: "Public spaces belong to all beliefs. Kindness is always in season." },
+      neu: { quote: "Silence can be protection — or indifference.", note: "Neutrality is a choice too. Sometimes presence is enough." },
+      neg: { quote: "Mockery in a crowd feels small. But it leaves marks.", note: "Humiliation doesn't disappear when laughter fades." }
+    }
+  },
+  {
+    id: 1,
+    tag: "Identitas Nasional",
+    emoji: "🇮🇩",
+    title: "Mocking Cultures Isn't Humor",
+    desc: "Heritage is not a punchline.",
+    gradient: "linear-gradient(135deg, #f9c6c9, #f7e7ce)",
+    size: "card-tall",
+    situation: "A friend makes a joke about a regional dialect in your group chat, mocking the way people from a specific province speak. Everyone is laughing.",
+    choices: [
+      { icon: "💬", type: "positive", label: "Gently point out that dialect jokes can be hurtful.", sentiment: "pos" },
+      { icon: "🤔", type: "neutral", label: "Send a mild emoji but say nothing.", sentiment: "neu" },
+      { icon: "😂", type: "negative", label: "Add your own joke. It's just culture, right?", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Correcting kindly takes more courage than laughing along.", note: "Culture deserves dignity, not a punchline." },
+      neu: { quote: "Half-responses can feel like half-permission.", note: "Your voice matters, even in a group chat." },
+      neg: { quote: "Laughter that diminishes someone's identity isn't just humor.", note: "Indonesia's diversity is its beauty — not its joke material." }
+    }
   },
   {
     id: 2,
-    emoji: "🇮🇩",
-    tag: "Identitas Nasional",
-    title: "Mocking Cultures Isn't Humor",
-    desc: "A joke about someone's heritage can erase a lifetime of pride.",
-    scene: { bg: "linear-gradient(135deg,#ffecd2,#f9d7e3,#ffe0ec)", emoji: "🎭🎋🪁", desc: "Cultural festival, vibrant colors" },
-    situation: "Di grup chat teman-teman, seseorang mengirim meme yang mengejek aksen dan kebiasaan daerah tertentu. Semua orang tertawa.",
+    tag: "Kesusilaan",
+    emoji: "🌸",
+    title: "Words Stay Longer Than You Think",
+    desc: "What you say online echoes.",
+    gradient: "linear-gradient(135deg, #fad4e0, #f9e4f5)",
+    size: "",
+    situation: "You see a viral post where someone is being publicly shamed in the comments. Thousands of people are piling on.",
     choices: [
-      { text: "Ikut tertawa & share", type: "negative", emoji: "😂", feedback: { title: "Laughter isn't always harmless.", text: "Metertawakan budaya orang lain — bahkan jika terasa ringan — menormalkan stereotip dan melemahkan rasa hormat terhadap keberagaman.", quote: "\"Humor yang menyakiti bukan humor — itu kekerasan yang diperhalus.\"", meter: 10 } },
-      { text: "Diam, tidak bereaksi", type: "neutral", emoji: "😐", feedback: { title: "Silence enables.", text: "Tidak bereaksi mungkin terasa aman, tapi diam juga memberi sinyal bahwa konten seperti ini bisa diterima.", quote: "\"Netralitas dalam situasi ketidakadilan adalah memihak yang menang.\"", meter: 35 } },
-      { text: "Angkat bicara dengan sopan", type: "positive", emoji: "✋", feedback: { title: "Cultural pride matters.", text: "Menegur dengan cara yang bijak bukan bermaksud menghakimi — tapi menjaga ruang yang aman bagi semua identitas budaya.", quote: "\"Keberagaman bukan ancaman. Ia adalah kekuatan terbesar kita.\"", meter: 88 } }
-    ]
+      { icon: "🛡️", type: "positive", label: "Comment something kind or report the harmful content.", sentiment: "pos" },
+      { icon: "👁️", type: "neutral", label: "Watch but don't participate.", sentiment: "neu" },
+      { icon: "🔥", type: "negative", label: "Add a sharp comment. They deserve it.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "One kind comment in a storm can change someone's night.", note: "Digital spaces are real spaces. Words wound and heal just the same." },
+      neu: { quote: "Observation without action is still a form of participation.", note: "Consider what 'not engaging' signals to those watching." },
+      neg: { quote: "Pile-ons feel like justice. They rarely are.", note: "Words typed in seconds can stay in someone's mind for years." }
+    }
   },
   {
     id: 3,
-    emoji: "🌸",
-    tag: "Kesusilaan",
-    title: "Words Stay Longer Than You Think",
-    desc: "Comments leave invisible marks that last for years.",
-    scene: { bg: "linear-gradient(135deg,#f9d7e3,#fce4ec,#fdf6f0)", emoji: "📱💬🌸", desc: "Soft pink social feed" },
-    situation: "Kamu melihat seseorang memposting foto diri sendiri di media sosial. Kolom komentar penuh dengan komentar soal penampilan mereka — positif dan negatif.",
+    tag: "Musyawarah Mufakat",
+    emoji: "🗣️",
+    title: "Listening Is Also Important",
+    desc: "Dialogue begins when we choose to hear.",
+    gradient: "linear-gradient(135deg, #e0d4fa, #c8e6f9)",
+    size: "card-wide",
+    situation: "In a group discussion about a community plan, one member keeps interrupting others. The quieter members start going silent.",
     choices: [
-      { text: "Tinggalkan komentar negatif", type: "negative", emoji: "😤", feedback: { title: "Words are weapons.", text: "Komentar negatif soal penampilan bisa membekas bertahun-tahun. Digital bully nyata, meski terasa abstrak dari layar.", quote: "\"Kata-kata yang kamu lupakan hari ini mungkin dihafal seseorang seumur hidup.\"", meter: 5 } },
-      { text: "Tinggalkan pesan dukungan", type: "positive", emoji: "💗", feedback: { title: "Kindness compounds.", text: "Satu pesan positif bisa mengubah hari seseorang. Ketika kebaikan menjadi norma digital, seluruh ekosistem berubah.", quote: "\"Dunia online yang lebih baik dimulai dari satu komentar yang peduli.\"", meter: 95 } },
-      { text: "Scroll dan tidak peduli", type: "neutral", emoji: "👆", feedback: { title: "Your voice has weight.", text: "Melewati konten tanpa interaksi mungkin terasa netral, tapi dukungan yang hilang adalah kesempatan untuk membuat seseorang merasa dilihat.", quote: "\"Tidak berbuat apa-apa juga adalah sebuah pilihan.\"", meter: 40 } }
-    ]
+      { icon: "🫶", type: "positive", label: "Invite the quiet members to share their thoughts.", sentiment: "pos" },
+      { icon: "🪑", type: "neutral", label: "Stay in your seat, let it unfold.", sentiment: "neu" },
+      { icon: "🔇", type: "negative", label: "Go quiet too. It's not your problem.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "The best ideas often come from those interrupted.", note: "Musyawarah means all voices matter — not just the loudest." },
+      neu: { quote: "Comfort can sometimes look like complicity.", note: "Facilitation is also a form of participation." },
+      neg: { quote: "When we stop listening, we stop deciding together.", note: "Mufakat requires collective courage, not collective silence." }
+    }
   },
   {
     id: 4,
-    emoji: "🗣️",
-    tag: "Musyawarah Mufakat",
-    title: "Listening Is Also Important",
-    desc: "Real discussion isn't winning — it's understanding.",
-    scene: { bg: "linear-gradient(135deg,#fde0dc,#f9d7e3,#fff8f0)", emoji: "🪑☕💭", desc: "Discussion table, warm light" },
-    situation: "Dalam rapat komunitas, ada anggota yang terus berbicara mendominasi diskusi. Pendapat orang lain tenggelam, meski tangan mereka sudah terangkat.",
+    tag: "Kesadaran Hukum",
+    emoji: "⚖️",
+    title: "\"Everyone Does It\"",
+    desc: "A crowd doesn't make something right.",
+    gradient: "linear-gradient(135deg, #c8e6f9, #d4f5e9)",
+    size: "",
+    situation: "The pedestrian light is red, but cars aren't coming. The person beside you walks. Then another. Then another.",
     choices: [
-      { text: "Ikut berteriak lebih keras", type: "negative", emoji: "📢", feedback: { title: "Volume ≠ validity.", text: "Berteriak lebih keras hanya menciptakan kekacauan, bukan solusi. Musyawarah yang baik membutuhkan kesabaran mendengarkan.", quote: "\"Yang paling keras suaranya belum tentu yang paling benar.\"", meter: 12 } },
-      { text: "Fasilitasi giliran bicara", type: "positive", emoji: "✋", feedback: { title: "Space for every voice.", text: "Memberi ruang untuk semua suara adalah inti demokrasi. Kamu baru saja mempraktikkan musyawarah mufakat yang sesungguhnya.", quote: "\"Demokrasi bukan suara terbanyak, tapi ruang untuk semua suara.\"", meter: 92 } },
-      { text: "Menyerah dan pulang", type: "negative", emoji: "🚪", feedback: { title: "Don't give up your seat.", text: "Meninggalkan diskusi membuat suara-suara yang perlu didengar semakin sedikit. Perubahan butuh kehadiran.", quote: "\"Absenmu adalah ruang yang diisi oleh orang lain.\"", meter: 20 } }
-    ]
+      { icon: "🚶", type: "positive", label: "Wait for the green light anyway.", sentiment: "pos" },
+      { icon: "😐", type: "neutral", label: "Look both ways, slowly cross.", sentiment: "neu" },
+      { icon: "🏃", type: "negative", label: "Follow the crowd. Rules feel pointless here.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Rules held even when unobserved — that's character.", note: "Traffic laws exist to protect all of us, not just sometimes." },
+      neu: { quote: "Careful lawbreaking is still lawbreaking.", note: "Safety habits practiced partly become unreliable." },
+      neg: { quote: "Collective norm-breaking normalizes norm-breaking.", note: "'Everyone does it' is how systems quietly collapse." }
+    }
   },
   {
     id: 5,
-    emoji: "⚖️",
-    tag: "Kesadaran Hukum",
-    title: '"Everyone Does It"',
-    desc: "Collective wrongdoing doesn't make it right.",
-    scene: { bg: "linear-gradient(135deg,#f9d7e3,#fde8dc,#fffaf5)", emoji: "🚦🛣️🚶", desc: "City crosswalk, busy morning" },
-    situation: "Lampu merah. Tidak ada polisi. Semua orang mulai menyeberang. Kamu berdiri di depan zebra cross, terlambat ke kantor.",
+    tag: "Anti Korupsi",
+    emoji: "💸",
+    title: "The Easy Shortcut",
+    desc: "Small compromises build large systems.",
+    gradient: "linear-gradient(135deg, #faebc8, #f5d5b8)",
+    size: "card-tall",
+    situation: "At a government office, you've been waiting 3 hours. Someone whispers that a small 'tip' will get you seen faster.",
     choices: [
-      { text: "Ikut menyeberang saat merah", type: "negative", emoji: "🏃", feedback: { title: "Normalization starts here.", text: "Ketika pelanggaran kecil menjadi norma, sistem hukum kehilangan maknanya. Kepercayaan publik pada aturan dibangun dari hal-hal kecil.", quote: "\"Aturan bukan hanya untuk diterapkan ketika ada yang melihat.\"", meter: 10 } },
-      { text: "Tetap menunggu lampu hijau", type: "positive", emoji: "✅", feedback: { title: "Integrity is invisible courage.", text: "Memilih patuh meski orang lain tidak adalah bentuk integritas tertinggi. Satu orang yang taat bisa menginspirasi yang lain.", quote: "\"Karakter adalah apa yang kamu lakukan ketika tidak ada yang melihat.\"", meter: 90 } }
-    ]
+      { icon: "✋", type: "positive", label: "Decline and continue waiting your turn.", sentiment: "pos" },
+      { icon: "😔", type: "neutral", label: "Ask questions but stay uncertain.", sentiment: "neu" },
+      { icon: "💰", type: "negative", label: "Pay. Three hours is too long. Just this once.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Integrity under pressure is integrity that means something.", note: "Refusing unfair systems is how fair ones get built." },
+      neu: { quote: "Hesitation is not complicity — but decide before deciding for you.", note: "Awareness of corruption is the first step to refusing it." },
+      neg: { quote: "'Just this once' is the phrase corruption survives on.", note: "Every small payment signals the system can stay broken." }
+    }
   },
   {
     id: 6,
-    emoji: "💸",
-    tag: "Anti Korupsi",
-    title: "The Easy Shortcut",
-    desc: "Every small bribe erodes a society's foundation.",
-    scene: { bg: "linear-gradient(135deg,#ffecd2,#fde8dc,#fdf6f0)", emoji: "🏢📋✉️", desc: "Public service office" },
-    situation: "Kamu mengurus surat penting di kantor pelayanan publik. Antrean panjang. Petugas berbisik bahwa ada cara lebih cepat — dengan 'uang terima kasih' kecil.",
+    tag: "KDRT",
+    emoji: "🕊️",
+    title: "Hurt Is Not Love",
+    desc: "What we accept in private, we normalize for others.",
+    gradient: "linear-gradient(135deg, #f9d4d4, #f5e4ea)",
+    size: "",
+    situation: "A close friend confides that their partner often yells at them and controls what they wear. They say 'It's because he cares so much.'",
     choices: [
-      { text: "Menerima dan bayar", type: "negative", emoji: "💰", feedback: { title: "Small bribes, big consequences.", text: "Setiap suap kecil yang diterima menguatkan sistem korupsi. Kenyamanan pribadi hari ini adalah beban publik esok hari.", quote: "\"Korupsi tumbuh dari satu pilihan kecil yang dianggap tidak penting.\"", meter: 5 } },
-      { text: "Menolak dengan tegas & sopan", type: "positive", emoji: "🙅", feedback: { title: "Integrity protects everyone.", text: "Menolak gratifikasi adalah tindakan berani. Ketika lebih banyak orang memilih ini, sistem pelayanan publik perlahan menjadi lebih bersih.", quote: "\"Setiap penolakan terhadap korupsi adalah satu langkah menuju keadilan.\"", meter: 95 } },
-      { text: "Pergi dan menyerah", type: "neutral", emoji: "🚶", feedback: { title: "Silence still costs.", text: "Menyerah tanpa melaporkan memperburuk sistem. Kamu berhak mendapatkan layanan publik yang jujur — dan orang lain juga.", quote: "\"Diam dalam ketidakadilan adalah ikut merawat ketidakadilan.\"", meter: 30 } }
-    ]
+      { icon: "💛", type: "positive", label: "Listen, gently name what you're hearing, offer support.", sentiment: "pos" },
+      { icon: "🤗", type: "neutral", label: "Hug them, say 'I hope things get better.'", sentiment: "neu" },
+      { icon: "🙊", type: "negative", label: "Agree. Love is complicated. Don't interfere.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Sometimes naming something gently is the bravest help.", note: "Control dressed as care is still control." },
+      neu: { quote: "Warmth without words can feel like permission.", note: "Sometimes friends need someone to say what they can't." },
+      neg: { quote: "Hurt called 'love' repeats until someone questions it.", note: "You don't have to fix it — but you can refuse to normalize it." }
+    }
   },
   {
     id: 7,
-    emoji: "🕊️",
-    tag: "KDRT",
-    title: "Hurt Is Not Love",
-    desc: "Love should never feel like something to survive.",
-    scene: { bg: "linear-gradient(135deg,#f9d7e3,#fce4ec,#ffecd2)", emoji: "🏠💔🌧️", desc: "A room growing cold" },
-    situation: "Temanmu sering cerita soal pasangannya yang 'kadang' marah berlebihan — membentak, mengontrol, mengisolasi dari teman-teman. Mereka bilang 'itu bentuk cintanya'.",
+    tag: "Lingkungan Hidup",
+    emoji: "🌱",
+    title: "One Trash Won't Matter?",
+    desc: "Collective environments are built from individual choices.",
+    gradient: "linear-gradient(135deg, #d4f5e9, #e8f5d4)",
+    size: "card-wide",
+    situation: "You're done with your takeaway cup in a beautiful park. The nearest bin is a 3-minute walk away. No one is watching.",
     choices: [
-      { text: "\"Wajar itu, semua pasangan begitu\"", type: "negative", emoji: "🤷", feedback: { title: "Normalizing hurts.", text: "Menganggap perilaku mengontrol dan kasar sebagai 'normal dalam hubungan' melanggengkan siklus kekerasan dalam rumah tangga.", quote: "\"Cinta yang sehat tidak pernah membuatmu merasa kecil atau takut.\"", meter: 8 } },
-      { text: "Dengarkan & validasi perasaannya", type: "positive", emoji: "🫂", feedback: { title: "Being heard changes everything.", text: "Mendengarkan tanpa menghakimi adalah langkah pertama membantu seseorang mengenali situasinya. Kamu mungkin baru saja menyelamatkan seseorang.", quote: "\"Kekerasan tidak pernah menjadi bahasa cinta.\"", meter: 85 } },
-      { text: "Sarankan bantuan profesional", type: "positive", emoji: "📞", feedback: { title: "Help exists.", text: "Merujuk pada bantuan profesional — konselor atau hotline KDRT — adalah tindakan yang bisa mengubah hidup seseorang secara nyata.", quote: "\"Meminta tolong adalah tanda kekuatan, bukan kelemahan.\"", meter: 93 } }
-    ]
+      { icon: "🗑️", type: "positive", label: "Walk to the bin. The park deserves it.", sentiment: "pos" },
+      { icon: "🤏", type: "neutral", label: "Keep it in your bag for now, maybe later.", sentiment: "neu" },
+      { icon: "🍃", type: "negative", label: "Leave it. Just one cup. Nature handles it.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Three minutes of inconvenience for a cleaner world.", note: "Beauty is maintained by small daily choices." },
+      neu: { quote: "'Maybe later' is the enemy of 'right now'.", note: "You remembered — that's the first step. Follow through." },
+      neg: { quote: "'Just one' multiplied by millions is everywhere.", note: "Every clean park is the sum of people who walked to the bin." }
+    }
   },
   {
     id: 8,
-    emoji: "🧍",
-    tag: "Kekerasan Masyarakat",
-    title: '"Just a Joke?"',
-    desc: "Bystanders shape outcomes more than bullies.",
-    scene: { bg: "linear-gradient(135deg,#fde8dc,#f9d7e3,#fff0f5)", emoji: "👥📱😔", desc: "Group chat, classroom mood" },
-    situation: "Di grup kelas, seseorang terus-terusan di-screenshot dan dijadikan bahan candaan. Setiap kali protes, dijawab: 'Baper, bro. Santai aja, ini cuma bercanda.'",
-    choices: [
-      { text: "Ikut tertawa & kirim meme", type: "negative", emoji: "😂", feedback: { title: "Laughter enables.", text: "Tertawa mevalidasi perilaku bully. Korban melihat siapa yang tertawa — dan itu memperburuk rasa isolasi mereka.", quote: "\"Bystander yang diam lebih berbahaya dari bully yang aktif.\"", meter: 5 } },
-      { text: "Diam, tidak mau ikut campur", type: "negative", emoji: "🫥", feedback: { title: "Silence is a vote for the bully.", text: "Tidak ikut campur membiarkan bully merasa aman. Korban melihat keheningan orang-orang di sekitarnya sebagai penolakan.", quote: "\"Yang membiarkan adalah juga bagian dari masalah.\"", meter: 18 } },
-      { text: "Bela korban secara langsung", type: "positive", emoji: "🛡️", feedback: { title: "Upstanders change everything.", text: "Satu orang yang berani membela bisa mengubah dinamika seluruh kelompok. Bullying jarang berlanjut ketika ada yang berdiri untuk korban.", quote: "\"Keberanian satu orang bisa memutus rantai kekerasan.\"", meter: 98 } }
-    ]
-  },
-  {
-    id: 9,
-    emoji: "🌱",
-    tag: "Lingkungan Hidup",
-    title: '"One Trash Won\'t Matter?"',
-    desc: "Every piece of litter is a collective decision.",
-    scene: { bg: "linear-gradient(135deg,#e8f5e9,#f9d7e3,#fde8dc)", emoji: "🌳🌸🌿", desc: "Cozy park, afternoon light", id: "env-scene" },
-    situation: "Kamu selesai makan di taman. Ada tempat sampah 20 meter dari sini. Tapi banyak sampah sudah berserakan di sekitarmu. Hujan kemungkinan akan datang.",
-    choices: [
-      { text: "Buang sampah di tempat saja", type: "negative", emoji: "🗑️❌", feedback: { title: "Small habits spread quickly.", text: "Satu orang yang membuang sampah sembarangan memberi 'izin sosial' pada yang lain untuk melakukan hal sama. Taman yang indah hancur satu sampah di satu waktu.", quote: "\"Bumi tidak membutuhkan manusia yang sempurna — hanya yang peduli.\"", meter: 8 }, sceneChange: "bad" },
-      { text: "Bawa ke tempat sampah 20m", type: "positive", emoji: "♻️", feedback: { title: "Care creates better spaces.", text: "Langkah kecil itu nyata. Taman yang bersih adalah milik bersama yang dijaga bersama — dan kamu baru saja berkontribusi.", quote: "\"Menjaga bumi adalah tindakan cinta yang paling sederhana.\"", meter: 92 }, sceneChange: "good" }
-    ]
-  },
-  {
-    id: 10,
-    emoji: "🫂",
     tag: "Gotong Royong",
+    emoji: "🫂",
     title: "We're Meant to Help Each Other",
-    desc: "Community is built one act of kindness at a time.",
-    scene: { bg: "linear-gradient(135deg,#fde8dc,#fce4ec,#f9d7e3)", emoji: "🏘️🌻👐", desc: "Neighborhood, warm community" },
-    situation: "Tetangga lansia di sebelah rumahmu terlihat kesulitan membawa belanjaan berat di tengah hujan. Kamu sedang terburu-buru ke suatu tempat.",
+    desc: "Community is built in small, unremarkable moments.",
+    gradient: "linear-gradient(135deg, #f9e4d4, #f9d4e9)",
+    size: "",
+    situation: "An elderly neighbor is struggling to carry groceries up the stairs. You're in a hurry for a meeting.",
     choices: [
-      { text: "Terus berjalan, kamu sibuk", type: "negative", emoji: "🚶💨", feedback: { title: "Busy-ness isn't blindness.", text: "Memilih untuk tidak membantu ketika kita bisa adalah keputusan — bukan takdir. Gotong royong dimulai dari momen kecil seperti ini.", quote: "\"Masyarakat yang kuat dibangun dari orang-orang yang memilih melihat satu sama lain.\"", meter: 10 } },
-      { text: "Bantu sambil sapa hangat", type: "positive", emoji: "🤗", feedback: { title: "Togetherness is everything.", text: "Satu tindakan kecil ini membangun kepercayaan antar tetangga, menghangatkan komunitas, dan mengingatkan bahwa kita tidak sendirian.", quote: "\"Gotong royong bukan program — ia adalah cara hidup.\"", meter: 97 } },
-      { text: "Minta orang lain saja untuk bantu", type: "neutral", emoji: "👉", feedback: { title: "Passing the buck.", text: "Mendelegasikan kebaikan itu manusiawi, tapi momen ini — di depan matamu — adalah milikmu untuk diambil.", quote: "\"Kebaikan yang ditunda sering tidak pernah terjadi.\"", meter: 45 } }
-    ]
+      { icon: "🧡", type: "positive", label: "Stop, help carry the bags, then go.", sentiment: "pos" },
+      { icon: "😬", type: "neutral", label: "Ask if they need help, then leave when they say it's fine.", sentiment: "neu" },
+      { icon: "🏃", type: "negative", label: "Rush past. Someone else will help.", sentiment: "neg" }
+    ],
+    feedback: {
+      pos: { quote: "Two minutes of help might be the only kindness they receive today.", note: "Gotong Royong lives in exactly these moments." },
+      neu: { quote: "Asking is already half of caring.", note: "Sometimes a gentle insistence is truer help than an easy 'okay'." },
+      neg: { quote: "'Someone else will' is how people get left behind.", note: "Community doesn't exist in theory. It exists in choices like this one." }
+    }
   }
 ];
 
-/* ═══════════════════════════════════════════════
-   STATE
-═══════════════════════════════════════════════ */
-let totalChoices = 0;
-let positiveChoices = 0;
-let currentCard = null;
+// ===================== STATE =====================
+let completed = new Set();
+let scores = { pos: 0, neu: 0, neg: 0 };
+let savedScroll = 0;
+let currentCardId = null;
+let particleCount = 60;
 
-/* ═══════════════════════════════════════════════
-   INIT
-═══════════════════════════════════════════════ */
-window.addEventListener('DOMContentLoaded', () => {
-  // Loader
+// ===================== LOADER =====================
+window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('loader').classList.add('hide');
+    initParticles();
   }, 1800);
-
-  // Cursor
-  const cursor = document.getElementById('cursor');
-  const ring   = document.getElementById('cursor-ring');
-  let rx = 0, ry = 0;
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top  = e.clientY + 'px';
-    setTimeout(() => {
-      ring.style.left = e.clientX + 'px';
-      ring.style.top  = e.clientY + 'px';
-    }, 80);
-  });
-  document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%,-50%) scale(0.7)');
-  document.addEventListener('mouseup',   () => cursor.style.transform = 'translate(-50%,-50%) scale(1)');
-
-  // Particles
-  createParticles(18);
-
-  // Cards
-  renderCards();
-
-  // Stagger card animations
-  setTimeout(() => {
-    document.querySelectorAll('.card').forEach((c, i) => {
-      c.style.animationDelay = (i * 0.08) + 's';
-    });
-  }, 100);
-
-  // Ending metrics reveal on scroll
-  observeMetrics();
-
-  // Score tracker
-  document.getElementById('score-tracker').classList.add('visible');
 });
 
-/* ═══════════════════════════════════════════════
-   PARTICLES
-═══════════════════════════════════════════════ */
-function createParticles(count) {
-  const container = document.getElementById('particles');
-  container.innerHTML = '';
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    const size = Math.random() * 8 + 4;
-    p.style.cssText = `
-      width:${size}px; height:${size}px;
-      left:${Math.random() * 100}%;
-      animation-duration:${Math.random() * 12 + 8}s;
-      animation-delay:${Math.random() * 8}s;
-      opacity:${Math.random() * 0.4 + 0.1};
-    `;
-    container.appendChild(p);
-  }
-}
-
-function updateParticles(good) {
-  const container = document.getElementById('particles');
-  const count = good ? 28 : 8;
-  createParticles(count);
-}
-
-/* ═══════════════════════════════════════════════
-   RENDER CARDS
-═══════════════════════════════════════════════ */
+// ===================== CARDS =====================
 function renderCards() {
-  const grid = document.getElementById('cards-container');
+  const grid = document.getElementById('cards-grid');
   grid.innerHTML = '';
-  cards.forEach((card, i) => {
+  cards.forEach(card => {
     const el = document.createElement('div');
-    el.className = 'card';
-    el.style.animationDelay = (i * 0.07) + 's';
+    el.className = `card ${card.size}`;
+    el.id = `card-${card.id}`;
+    if (completed.has(card.id)) el.classList.add('completed');
+    el.onclick = () => openModal(card.id);
     el.innerHTML = `
       <div class="card-visual">
-        <div class="card-deco card-deco-1"></div>
-        <div class="card-deco card-deco-2"></div>
+        <div class="card-visual-bg" style="background:${card.gradient}; position:absolute;inset:0;border-radius:16px;"></div>
         <span class="card-emoji">${card.emoji}</span>
       </div>
-      <div class="card-glow"></div>
-      <div class="card-content">
-        <span class="card-tag">${card.tag}</span>
-        <div class="card-title">${card.title}</div>
-        <div class="card-desc">${card.desc}</div>
-        <span class="card-cta">Explore →</span>
-      </div>
+      <span class="card-tag">${card.tag}</span>
+      <h3 class="card-title">${card.title}</h3>
+      <p class="card-desc">${card.desc}</p>
+      <span class="card-cta">Explore →</span>
     `;
-    el.addEventListener('click', () => openModal(card));
     grid.appendChild(el);
   });
 }
 
-/* ═══════════════════════════════════════════════
-   MODAL
-═══════════════════════════════════════════════ */
-function openModal(card) {
-  currentCard = card;
-  document.getElementById('m-tag').textContent = card.tag;
-  document.getElementById('m-title').textContent = card.title;
-  document.getElementById('m-scene').style.background = card.scene.bg;
-  document.getElementById('m-emoji').textContent = card.scene.emoji;
-  document.getElementById('m-scene-desc').textContent = card.scene.desc;
-  document.getElementById('m-situation').textContent = card.situation;
+// ===================== MODAL =====================
+function openModal(id) {
+  currentCardId = id;
+  const card = cards[id];
+  savedScroll = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${savedScroll}px`;
+  document.body.style.width = '100%';
 
-  const choicesEl = document.getElementById('m-choices');
+  // Populate modal
+  document.getElementById('modal-visual-bg').style.background = card.gradient;
+  document.getElementById('modal-emoji').textContent = card.emoji;
+  document.getElementById('modal-tag').textContent = card.tag;
+  document.getElementById('modal-title').textContent = card.title;
+  document.getElementById('modal-situation').textContent = card.situation;
+
+  const choicesEl = document.getElementById('modal-choices');
   choicesEl.innerHTML = '';
-  card.choices.forEach((c, i) => {
+  card.choices.forEach((choice, i) => {
     const btn = document.createElement('button');
-    btn.className = `choice-btn ${c.type}`;
-    btn.innerHTML = `<span style="font-size:1.3rem">${c.emoji}</span><span>${c.text}</span>`;
-    btn.addEventListener('click', () => handleChoice(c, card));
+    btn.className = 'choice-btn';
+    btn.innerHTML = `
+      <span class="choice-icon">${choice.icon}</span>
+      <span class="choice-text">
+        <span class="choice-type">${choice.type}</span>
+        ${choice.label}
+      </span>
+    `;
+    btn.onclick = () => handleChoice(id, choice.sentiment, i, card);
     choicesEl.appendChild(btn);
   });
 
-  hideFeedback();
+  document.getElementById('modal-feedback').classList.remove('show');
+  document.getElementById('modal-feedback').style.display = 'none';
+
+  // Reset scroll
+  document.getElementById('modal').scrollTop = 0;
+
   document.getElementById('modal-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
 }
 
 function closeModal() {
   document.getElementById('modal-overlay').classList.remove('open');
-  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.width = '';
+  window.scrollTo(0, savedScroll);
 }
 
-document.getElementById('modal-close').addEventListener('click', closeModal);
-document.getElementById('modal-overlay').addEventListener('click', e => {
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
   if (e.target === document.getElementById('modal-overlay')) closeModal();
 });
 
-/* ═══════════════════════════════════════════════
-   CHOICE HANDLER
-═══════════════════════════════════════════════ */
-function handleChoice(choice, card) {
-  totalChoices++;
-  const isPositive = choice.type === 'positive';
-  if (isPositive) positiveChoices++;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
 
-  updateScore();
-  showFeedback(choice);
-  updateAmbience();
-
-  if (card.id === 9 && choice.sceneChange) {
-    updateEnvScene(choice.sceneChange);
-  }
-
-  // Disable all choice buttons
-  document.querySelectorAll('.choice-btn').forEach(b => {
-    b.style.opacity = '0.5';
+function handleChoice(cardId, sentiment, choiceIdx, card) {
+  // Mark all choices
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((b, i) => {
+    b.style.opacity = i === choiceIdx ? '1' : '0.5';
     b.style.pointerEvents = 'none';
+    if (i === choiceIdx) {
+      if (sentiment === 'pos') b.classList.add('selected-pos');
+      else if (sentiment === 'neg') b.classList.add('selected-neg');
+      else b.classList.add('selected-neu');
+    }
   });
-}
 
-function showFeedback(choice) {
-  const fb = choice.feedback;
-  const box = document.getElementById('m-feedback');
-  document.getElementById('m-feedback-title').textContent = fb.title;
-  document.getElementById('m-feedback-text').textContent  = fb.text;
-  document.getElementById('m-feedback-quote').textContent = fb.quote;
+  // Show feedback
+  const fb = card.feedback[sentiment];
+  document.getElementById('feedback-quote').textContent = `"${fb.quote}"`;
+  document.getElementById('feedback-note').textContent = fb.note;
+  const feedbackEl = document.getElementById('modal-feedback');
+  feedbackEl.style.display = 'block';
+  feedbackEl.classList.add('show');
 
-  box.className = 'feedback-box show ' + choice.type;
-  document.getElementById('m-meter').style.width = fb.meter + '%';
-  document.getElementById('m-meter').style.background = choice.type === 'positive'
-    ? 'linear-gradient(90deg,#6dbe8c,#4caf70)'
-    : 'linear-gradient(90deg,#e8899a,#d4627a)';
-}
+  // Update score
+  scores[sentiment]++;
 
-function hideFeedback() {
-  const box = document.getElementById('m-feedback');
-  box.className = 'feedback-box';
-  document.getElementById('m-meter').style.width = '0%';
-}
-
-function resetModal() {
-  hideFeedback();
-  document.querySelectorAll('.choice-btn').forEach(b => {
-    b.style.opacity = '1';
-    b.style.pointerEvents = '';
-  });
-}
-
-/* ═══════════════════════════════════════════════
-   SCORE & AMBIENCE
-═══════════════════════════════════════════════ */
-function updateScore() {
-  document.getElementById('score-val').textContent = totalChoices;
-}
-
-function updateAmbience() {
-  const ratio = totalChoices > 0 ? positiveChoices / totalChoices : 0;
-  if (ratio >= 0.6) {
-    document.body.classList.add('good-choices');
-    document.body.classList.remove('bad-choices');
-    updateParticles(true);
-  } else if (ratio < 0.4 && totalChoices >= 3) {
-    document.body.classList.add('bad-choices');
-    document.body.classList.remove('good-choices');
-    updateParticles(false);
+  // Mark completed
+  if (!completed.has(cardId)) {
+    completed.add(cardId);
+    document.getElementById(`card-${cardId}`)?.classList.add('completed');
+    updateTracker();
+    updateWorldMood();
+    if (completed.size === 9) {
+      setTimeout(() => {
+        closeModal();
+        setTimeout(revealEnding, 600);
+      }, 2200);
+    }
   }
 }
 
-function updateEnvScene(type) {
-  const scene = document.getElementById('m-scene');
-  const emoji = document.getElementById('m-emoji');
-  if (type === 'good') {
-    scene.style.background = 'linear-gradient(135deg,#c8f0d4,#f9d7e3,#fde8dc)';
-    emoji.textContent = '🌳🌸🦋';
-    emoji.style.transform = 'scale(1.1)';
+// ===================== TRACKER =====================
+function updateTracker() {
+  const n = completed.size;
+  document.getElementById('tracker-count').textContent = `${n} / 9 Explored`;
+  document.getElementById('tracker-fill').style.width = `${(n / 9) * 100}%`;
+}
+
+// ===================== WORLD MOOD =====================
+function updateWorldMood() {
+  const body = document.body;
+  if (scores.pos > scores.neg + 2) {
+    body.classList.add('positive-world');
+    body.classList.remove('negative-world');
+    particleCount = 80;
+  } else if (scores.neg > scores.pos + 2) {
+    body.classList.add('negative-world');
+    body.classList.remove('positive-world');
+    particleCount = 30;
   } else {
-    scene.style.background = 'linear-gradient(135deg,#e0dbd6,#ede6ea,#d8d0d4)';
-    emoji.textContent = '🍂🚮😔';
-    emoji.style.filter = 'grayscale(30%)';
+    body.classList.remove('positive-world', 'negative-world');
+    particleCount = 60;
   }
+  updateParticleCount();
 }
 
-/* ═══════════════════════════════════════════════
-   METRICS OBSERVER
-═══════════════════════════════════════════════ */
-function observeMetrics() {
-  const fills = document.querySelectorAll('.metric-fill');
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const target = entry.target.dataset.target;
-        setTimeout(() => {
-          entry.target.style.width = target + '%';
-        }, 300);
+// ===================== ENDING =====================
+function revealEnding() {
+  const ending = document.getElementById('ending');
+  ending.classList.add('revealed');
+
+  ending.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Animate scores
+  setTimeout(() => {
+    document.getElementById('pos-score').textContent = scores.pos;
+    document.getElementById('neu-score').textContent = scores.neu;
+    document.getElementById('neg-score').textContent = scores.neg;
+  }, 400);
+
+  // Animate value cards
+  const valueCards = document.querySelectorAll('.value-card');
+  valueCards.forEach((vc, i) => {
+    setTimeout(() => {
+      vc.classList.add('reveal');
+      setTimeout(() => {
+        const bar = vc.querySelector('.value-bar');
+        bar.style.width = bar.dataset.val + '%';
+      }, 200);
+    }, 600 + i * 150);
+  });
+
+  particleCount = 100;
+  updateParticleCount();
+}
+
+// ===================== SCROLL =====================
+function scrollToExplore() {
+  document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===================== PARTICLES =====================
+let particles = [];
+let animFrameId;
+let currentParticleCount = 60;
+
+function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 3 + 1,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4 - 0.2,
+      alpha: Math.random() * 0.4 + 0.1,
+      color: ['#f2bfcd', '#fad4e0', '#e8a0b4', '#d4748f', '#fce4d6'][Math.floor(Math.random() * 5)]
+    };
+  }
+
+  for (let i = 0; i < currentParticleCount; i++) {
+    particles.push(createParticle());
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y < -10 || p.x < -10 || p.x > canvas.width + 10) {
+        particles[i] = createParticle();
+        particles[i].y = canvas.height + 10;
       }
     });
-  }, { threshold: 0.2 });
-  fills.forEach(f => obs.observe(f));
+    animFrameId = requestAnimationFrame(animate);
+  }
+  animate();
 }
 
-/* ═══════════════════════════════════════════════
-   SMOOTH PARALLAX BLOBS
-═══════════════════════════════════════════════ */
-window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  document.getElementById('blob1').style.transform = `translateY(${y * 0.2}px)`;
-  document.getElementById('blob2').style.transform = `translateY(${-y * 0.1}px)`;
-});
+function updateParticleCount() {
+  const diff = particleCount - particles.length;
+  if (diff > 0) {
+    const canvas = document.getElementById('particles-canvas');
+    for (let i = 0; i < diff; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4 - 0.2,
+        alpha: Math.random() * 0.4 + 0.1,
+        color: ['#f2bfcd', '#fad4e0', '#e8a0b4', '#d4748f', '#fce4d6'][Math.floor(Math.random() * 5)]
+      });
+    }
+  } else if (diff < 0) {
+    particles.splice(0, Math.abs(diff));
+  }
+}
+
+// ===================== INIT =====================
+renderCards();
+updateTracker();
 </script>
 </body>
 </html>
